@@ -1,0 +1,117 @@
+using System;
+using System.Drawing;
+using System.Windows.Forms;
+
+namespace CalculadoraSalario
+{
+    public partial class Form1 : Form
+    {
+        private TextBox txtHorasTrabajadas;
+        private TextBox txtPagoPorHora;
+        private TextBox txtSalarioBruto;
+        private TextBox txtDescuento;
+        private TextBox txtSalarioNeto;
+        private Button btnCalcular;
+        private Button btnLimpiar;
+        private Label label1, label2, label3, label4, label5;
+
+        public Form1()
+        {
+            InitializeComponent();
+        }
+
+        private void InitializeComponent()
+        {
+            this.SuspendLayout();
+            this.Text = "Calculadora de Salario Neto";
+            this.Size = new Size(400, 350);
+            this.StartPosition = FormStartPosition.CenterScreen;
+
+            // Crear controles
+            CrearControles();
+
+            // Agregar controles al formulario
+            AgregarControles();
+
+            this.ResumeLayout(false);
+        }
+
+        private void CrearControles()
+        {
+            // Labels
+            label1 = new Label { Text = "Horas Trabajadas:", Location = new Point(30, 30), Size = new Size(120, 20) };
+            label2 = new Label { Text = "Pago por Hora:", Location = new Point(30, 70), Size = new Size(120, 20) };
+            label3 = new Label { Text = "Salario Bruto:", Location = new Point(30, 110), Size = new Size(120, 20) };
+            label4 = new Label { Text = "Descuento (20%):", Location = new Point(30, 150), Size = new Size(120, 20) };
+            label5 = new Label { Text = "Salario Neto:", Location = new Point(30, 190), Size = new Size(120, 20) };
+
+            // TextBoxes
+            txtHorasTrabajadas = new TextBox { Location = new Point(160, 30), Size = new Size(150, 23) };
+            txtPagoPorHora = new TextBox { Location = new Point(160, 70), Size = new Size(150, 23) };
+            txtSalarioBruto = new TextBox { Location = new Point(160, 110), Size = new Size(150, 23), ReadOnly = true };
+            txtDescuento = new TextBox { Location = new Point(160, 150), Size = new Size(150, 23), ReadOnly = true };
+            txtSalarioNeto = new TextBox { Location = new Point(160, 190), Size = new Size(150, 23), ReadOnly = true };
+
+            // Botones
+            btnCalcular = new Button { Text = "Calcular", Location = new Point(100, 250), Size = new Size(80, 30) };
+            btnLimpiar = new Button { Text = "Limpiar", Location = new Point(200, 250), Size = new Size(80, 30) };
+
+            // Eventos
+            btnCalcular.Click += BtnCalcular_Click;
+            btnLimpiar.Click += BtnLimpiar_Click;
+        }
+
+        private void AgregarControles()
+        {
+            this.Controls.AddRange(new Control[] {
+                label1, label2, label3, label4, label5,
+                txtHorasTrabajadas, txtPagoPorHora, txtSalarioBruto, txtDescuento, txtSalarioNeto,
+                btnCalcular, btnLimpiar
+            });
+        }
+
+        private void BtnCalcular_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                if (string.IsNullOrWhiteSpace(txtHorasTrabajadas.Text) || 
+                    string.IsNullOrWhiteSpace(txtPagoPorHora.Text))
+                {
+                    MessageBox.Show("Por favor, ingrese las horas trabajadas y el pago por hora.");
+                    return;
+                }
+
+                double horas = Convert.ToDouble(txtHorasTrabajadas.Text);
+                double pago = Convert.ToDouble(txtPagoPorHora.Text);
+
+                if (horas < 0 || pago < 0)
+                {
+                    MessageBox.Show("Los valores no pueden ser negativos.");
+                    return;
+                }
+
+                double salarioBruto = horas * pago;
+                double descuento = 0.2 * salarioBruto;
+                double salarioNeto = salarioBruto - descuento;
+
+                txtSalarioBruto.Text = salarioBruto.ToString("C2");
+                txtDescuento.Text = descuento.ToString("C2");
+                txtSalarioNeto.Text = salarioNeto.ToString("C2");
+            }
+            catch (FormatException)
+            {
+                MessageBox.Show("Por favor, ingrese valores numéricos válidos.");
+            }
+        }
+
+        private void BtnLimpiar_Click(object sender, EventArgs e)
+        {
+            txtHorasTrabajadas.Clear();
+            txtPagoPorHora.Clear();
+            txtSalarioBruto.Clear();
+            txtDescuento.Clear();
+            txtSalarioNeto.Clear();
+            txtHorasTrabajadas.Focus();
+        }
+    }
+}
